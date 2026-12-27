@@ -1,6 +1,24 @@
-# PinePods plugin template
+<p align="center">
+  <img src="store/icon.png" alt="" width="112" height="112">
+</p>
 
-A small plugin for [PinePods](https://www.pinepods.online) that works, to turn into your own.
+<h1 align="center">PinePods plugin template</h1>
+
+<p align="center">A small plugin for <a href="https://www.pinepods.online">PinePods</a> that works, to turn into your own.</p>
+
+<p align="center">
+  <a href="https://github.com/madeofpendletonwool/pinepods-plugin-template/actions/workflows/tests.yml"><img src="https://github.com/madeofpendletonwool/pinepods-plugin-template/actions/workflows/tests.yml/badge.svg?branch=main" alt="Tests"></a>
+  <a href="https://www.pinepods.online"><img src="https://img.shields.io/badge/PinePods-0.9.4%2B-449167" alt="PinePods: 0.9.4+"></a>
+  <a href="https://www.python.org"><img src="https://img.shields.io/badge/Python-3.11%2B-3776ab?logo=python&logoColor=white" alt="Python: 3.11+"></a>
+  <a href="https://github.com/madeofpendletonwool/pinepods-plugin-template/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-6fba8e" alt="License: MIT"></a>
+</p>
+
+<p align="center">
+  <a href="https://www.pinepods.online/docs/plugins">Plugin docs</a> ·
+  <a href="https://www.pinepods.online/plugins">Plugin store</a> ·
+  <a href="https://www.pinepods.online/plugins/submit">Add your plugin</a> ·
+  <a href="https://github.com/madeofpendletonwool/pinepods-plugins">Real plugins</a>
+</p>
 
 A plugin is a program that runs next to PinePods, usually in a container, and uses it for one person. It can:
 
@@ -10,6 +28,9 @@ A plugin is a program that runs next to PinePods, usually in a container, and us
 
 It describes these things and the apps draw them, so there's no web page to write. This one does all of
 them, in Python. You can use [any language](https://www.pinepods.online/docs/plugins): it's HTTP and a WebSocket.
+
+**On this page:** [Run it](#1-run-it) · [Make it yours](#2-make-it-yours) · [Check it](#3-check-it) ·
+[Publish it](#4-publish-it) · [List it in the store](#5-list-it-in-the-store) · [When it doesn't work](#when-it-doesnt-work)
 
 ## 1. Run it
 
