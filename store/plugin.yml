@@ -7,7 +7,7 @@ tagline: Greets you, and brings a speaker that makes no sound.   # at most 90 ch
 category: tools                   # speakers, notifications, automation, integrations or tools
 author: {name: Your Name, github: you}
 repository: https://github.com/you/my-plugin
-license: MIT
+license: GPL-3.0-only
 version: 1.0.0
 min_pinepods: 0.9.4
 image: ghcr.io/you/my-plugin:1.0.0   # always a version, never latest

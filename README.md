@@ -10,7 +10,7 @@
   <a href="https://github.com/madeofpendletonwool/pinepods-plugin-template/actions/workflows/tests.yml"><img src="https://github.com/madeofpendletonwool/pinepods-plugin-template/actions/workflows/tests.yml/badge.svg?branch=main" alt="Tests"></a>
   <a href="https://www.pinepods.online"><img src="https://img.shields.io/badge/PinePods-0.9.4%2B-449167" alt="PinePods: 0.9.4+"></a>
   <a href="https://www.python.org"><img src="https://img.shields.io/badge/Python-3.11%2B-3776ab?logo=python&logoColor=white" alt="Python: 3.11+"></a>
-  <a href="https://github.com/madeofpendletonwool/pinepods-plugin-template/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-6fba8e" alt="License: MIT"></a>
+  <a href="https://github.com/madeofpendletonwool/pinepods-plugin-template/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-6fba8e" alt="License: GPLv3"></a>
 </p>
 
 <p align="center">
@@ -163,4 +163,4 @@ For a new version, change `version`, `image` and `updated` there with another pu
 
 ## License
 
-[MIT](LICENSE). Use it for anything, also for plugins under another license.
+[GPLv3](LICENSE), like PinePods. A plugin made from this template has to be GPLv3 too when you share it.
