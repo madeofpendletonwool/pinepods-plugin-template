@@ -85,6 +85,29 @@ class ConnectionTest(PluginTestCase):
         self.assertNotIn("hunter2", f"{self.plugin.settings}")
 
 
+class ChangingOptionsTest(PluginTestCase):
+    settings = {"room": "b"}
+
+    def prepare(self) -> None:
+        # What it described the last time.
+        self.server.interface = {"settings": [{"key": "room", "type": "text"}]}
+
+    def create(self, api: Api) -> Plugin:
+        plugin = Plugin(api=api)
+
+        @plugin.before_describing
+        async def offer_rooms() -> None:
+            chosen = (await plugin.stored_settings())["room"]
+            options = [{"value": value, "label": value.upper()} for value in ("a", chosen)]
+            plugin.setting_fields = [{"key": "room", "type": "select", "label": "Room", "options": options}]
+
+        return plugin
+
+    async def test_a_chosen_option_can_be_kept(self) -> None:
+        self.assertEqual(self.plugin.settings["room"], "b")
+        self.assertEqual(len(self.server.interface["settings"][0]["options"]), 2)
+
+
 class ScopeTest(PluginTestCase):
     def prepare(self) -> None:
         self.server.scopes = ["interface"]

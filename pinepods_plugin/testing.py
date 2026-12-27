@@ -142,12 +142,17 @@ class FakePinePods:
                 return 200, {"plugin_id": 1, "name": "Test", "scopes": self.scopes, "user_id": 2}
             case "PUT", "/interface":
                 self.interface = body
+                for field in body["settings"]:
+                    if field["type"] == "select" and self.settings.get(field["key"]) not in [
+                        o["value"] for o in field["options"]
+                    ]:
+                        self.settings.pop(field["key"], None)
                 return 200, body
             case "PUT", "/status":
                 self.statuses.append(body)
                 return 200, body
             case "GET", "/settings":
-                fields = self.interface["settings"]
+                fields = self.interface.get("settings", [])
                 return 200, {"values": {f["key"]: self.settings.get(f["key"], f.get("default")) for f in fields}}
             case "POST", "/playback":
                 answer = self.playbacks.get(body["episode_id"], 404)

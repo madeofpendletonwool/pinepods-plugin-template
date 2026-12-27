@@ -37,7 +37,7 @@ def create(api: Api | None = None) -> Plugin:
         """In the menu of every episode. What it returns is shown to the user."""
         if not plugin.settings["name"]:
             raise Refused("Enter your name in the plugin's settings first")
-        return f"Hello {plugin.settings['name']}, this is {target['title']}"
+        return f"Hello {plugin.settings['name']}, this is {target['title'] or 'an episode'}"
 
     @plugin.action("test", "Test the password", icon="check", places=["settings"])
     async def test(target: Json) -> str:

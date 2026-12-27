@@ -279,6 +279,7 @@ class Plugin:
         self._devices: dict[str, Device] = {}
         self._locks: dict[str, asyncio.Lock] = {}
         self._settings_handler: Callable[[Json], Awaitable[None]] | None = None
+        self._connect_handler: Callable[[], Awaitable[None]] | None = None
         self._background: list[Callable[[], Coroutine[Any, Any, None]]] = []
         self._status: Json | None = None
         self._health = Path(os.environ.get("HEALTH_FILE") or "/tmp/pinepods-plugin-health")
@@ -316,6 +317,18 @@ class Plugin:
         """Call this with the settings on every connect, and when the user changes them."""
         self._settings_handler = function
         return function
+
+    def before_describing(self, function: Callable[[], Awaitable[None]]) -> Callable[[], Awaitable[None]]:
+        """Call this on every connect, before `setting_fields` are sent. For options that aren't
+        always the same: a value the user chose is lost once it's no longer among them, so keep
+        it there. `stored_settings` has it."""
+        self._connect_handler = function
+        return function
+
+    async def stored_settings(self) -> Json:
+        """The settings as the server has them now, for the description it has."""
+        values: Json = (await self.api.request("GET", "/settings"))["values"]
+        return values
 
     def background(self, function: Callable[[], Coroutine[Any, Any, None]]) -> None:
         """Run this for as long as the plugin runs."""
@@ -468,6 +481,8 @@ class Plugin:
     async def _keep(self, socket: ClientConnection) -> None:
         """Set everything up, then follow the settings. The socket is read meanwhile."""
         try:
+            if self._connect_handler:
+                await self._connect_handler()
             await self.describe()
             await self._read_settings()
             self._socket = socket
@@ -499,7 +514,7 @@ class Plugin:
 
     async def _read_settings(self) -> None:
         self._changed.clear()
-        values: Json = (await self.api.request("GET", "/settings"))["values"]
+        values = await self.stored_settings()
         secrets = {f["key"] for f in self.setting_fields if f["type"] == "secret"}
         self.settings = {k: Secret(v) if k in secrets and v else v for k, v in values.items()}
         if self._settings_handler:

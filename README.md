@@ -49,8 +49,17 @@ Everything that's yours is in [`plugin.py`](plugin.py):
 An action gets what it was used on:
 
 ```python
-{"kind": "episode", "episode_id": 4211, "is_youtube": False, "title": "...", "podcast": "...",
- "duration": 1800, "published": "...", "url": "https://..." or None, "artwork": "https://..." or None}
+{
+    "kind": "episode",
+    "episode_id": 4211,
+    "is_youtube": False,
+    "title": "...",
+    "podcast": "...",
+    "duration": 1800,
+    "published": "...",
+    "url": "https://..." or None,
+    "artwork": "https://..." or None,
+}
 {"kind": "podcast", "podcast_id": 12, "title": "...", "author": "...", "url": ..., "feed_url": ..., "artwork": ...}
 {"kind": "settings"}
 ```
