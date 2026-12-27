@@ -1,0 +1,6 @@
+*
+!requirements.txt
+!plugin.py
+!fake_player.py
+!pinepods_plugin
+**/__pycache__

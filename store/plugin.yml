@@ -1,0 +1,42 @@
+# The page of your plugin in the store. Copy this folder to plugins/<id>/ in
+# https://github.com/madeofpendletonwool/Pinepods-Docs, and change everything in it.
+
+id: my-plugin                     # a-z, 0-9 and -, the same as the folder's name
+name: My Plugin
+tagline: Greets you, and brings a speaker that makes no sound.   # at most 90 characters
+category: tools                   # speakers, notifications, automation, integrations or tools
+author: {name: Your Name, github: you}
+repository: https://github.com/you/my-plugin
+license: MIT
+version: 1.0.0
+min_pinepods: 0.9.4
+image: ghcr.io/you/my-plugin:1.0.0   # always a version, never latest
+platforms: [linux/amd64, linux/arm64]
+
+# What people have to tick, and why. The same as SCOPES in plugin.py.
+scopes: [interface, devices, playback, progress, queue]
+scope_reasons:
+  interface: Shows its settings and actions in the apps
+  devices: Adds the speaker to your device list
+  playback: Gets the episodes you play on it
+  progress: Saves how far you listened
+  queue: Goes on with your next episode
+
+# What it talks to besides PinePods, in plain words.
+network: Only talks to your PinePods server.
+
+# Variables besides PINEPODS_URL and PINEPODS_TOKEN. Better to use settings in PinePods.
+environment:
+  - name: LOG_LEVEL
+    default: INFO
+    description: How much it writes to its log. DEBUG, INFO, WARNING or ERROR.
+    required: false
+    secret: false
+
+links:
+  docs: https://github.com/you/my-plugin#readme
+  issues: https://github.com/you/my-plugin/issues
+keywords: [example]
+screenshots: []                   # - {file: settings.png, alt: "The plugin's settings"}
+added: 2026-12-27
+updated: 2026-12-27

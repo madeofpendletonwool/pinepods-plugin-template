@@ -1,0 +1,13 @@
+services:
+  my-plugin:
+    build: .
+    # Once it's published, use the image instead:
+    # image: ghcr.io/you/my-plugin:1.0.0
+    environment:
+      PINEPODS_URL: ${PINEPODS_URL:?set it in .env}
+      PINEPODS_TOKEN: ${PINEPODS_TOKEN:?create a plugin in PinePods under Settings > Plugins}
+    restart: unless-stopped
+    read_only: true
+    tmpfs: /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
