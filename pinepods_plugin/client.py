@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import http.client
 import json
 import logging
 import os
@@ -31,7 +32,7 @@ HTTP_TIMEOUT = 20.0
 COMMAND_TIMEOUT = 40.0
 ACTION_TIMEOUT = 18.0
 #: How long to wait when trying again soon can't help.
-LONG_WAIT = 300.0
+LONG_WAIT = 60.0
 MAX_WAIT = 60.0
 #: A connection that lasted this long was a good one: start again with short waits.
 GOOD_AFTER = 30.0
@@ -64,7 +65,14 @@ class ApiError(Exception):
 
 
 class Unreachable(Exception):
-    """The server can't be reached, or can't answer right now. Try again later."""
+    """The server can't be reached, or can't answer right now. Try again later.
+
+    `arrived` is true when the server may have done what it was asked: only the answer was lost.
+    """
+
+    def __init__(self, message: str, *, arrived: bool = False):
+        super().__init__(message)
+        self.arrived = arrived
 
 
 class Stopped(Exception):
@@ -166,10 +174,12 @@ class Api:
         except urllib.error.HTTPError as e:
             with e:
                 raise self._error(e) from None
-        except OSError as e:
-            raise Unreachable(f"Can't reach PinePods: {getattr(e, 'reason', e)}") from None
+        except urllib.error.URLError as e:
+            raise Unreachable(f"Can't reach PinePods: {e.reason}") from None
+        except (OSError, http.client.HTTPException) as e:
+            raise Unreachable(f"PinePods didn't answer: {e}", arrived=True) from None
         except ValueError:
-            raise Unreachable("What answers at PINEPODS_URL isn't PinePods") from None
+            raise Unreachable("What answers at PINEPODS_URL isn't PinePods", arrived=True) from None
 
     @staticmethod
     def _error(e: urllib.error.HTTPError) -> Exception:
@@ -177,7 +187,7 @@ class Api:
             to = urllib.parse.urlsplit(e.headers.get("Location") or "")
             return Unreachable(f"PINEPODS_URL leads on to {to.scheme}://{to.netloc}. Use that address")
         if e.code >= 500 or e.code == 429:
-            return Unreachable(f"PinePods can't answer right now ({e.code})")
+            return Unreachable(f"PinePods can't answer right now ({e.code})", arrived=e.code >= 500)
         try:
             answer = json.loads(e.read(64 * 1024))
             code, message = str(answer["error"]), str(answer.get("message") or answer["error"])
@@ -320,8 +330,8 @@ class Plugin:
 
     def before_describing(self, function: Callable[[], Awaitable[None]]) -> Callable[[], Awaitable[None]]:
         """Call this on every connect, before `setting_fields` are sent. For options that aren't
-        always the same: a value the user chose is lost once it's no longer among them, so keep
-        it there. `stored_settings` has it."""
+        always the same. While the one the user chose isn't among them, the setting counts as not
+        set; to go on using it, offer it anyway. `stored_settings` has it."""
         self._connect_handler = function
         return function
 
@@ -398,9 +408,10 @@ class Plugin:
             if time.monotonic() - started > GOOD_AFTER:
                 tries = 0
             if wait is None:
-                # Not all at the same moment after the server restarts.
-                wait = min(2.0**tries, MAX_WAIT) * random.uniform(0.8, 1.2)
+                wait = min(2.0**tries, MAX_WAIT)
                 tries += 1
+            # Not every plugin at the same moment.
+            wait *= random.uniform(0.5, 1)
             log.info("Trying again in %.0f seconds", wait)
             await asyncio.sleep(wait)
 

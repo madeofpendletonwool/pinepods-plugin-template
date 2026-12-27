@@ -8,6 +8,6 @@ services:
       PINEPODS_TOKEN: ${PINEPODS_TOKEN:?create a plugin in PinePods under Settings > Plugins}
     restart: unless-stopped
     read_only: true
-    tmpfs: /tmp
+    tmpfs: ["/tmp"]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]

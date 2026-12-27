@@ -19,6 +19,7 @@ class PluginTest(PluginTestCase):
         self.assertEqual(result["message"], "Hello Robin, this is The first one")
 
     async def test_the_status_follows_the_settings(self) -> None:
+        await until(lambda: self.server.statuses)
         self.assertEqual(self.server.statuses[-1], {"state": "ok", "text": "Ready to greet Robin"})
         await self.server.change_settings(name=None)
         await until(lambda: self.server.statuses[-1]["state"] == "warning")

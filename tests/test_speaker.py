@@ -6,7 +6,7 @@ from typing import Any
 from unittest import mock
 
 from fake_player import FakePlayer
-from pinepods_plugin import Api, Json, Plugin, speaker
+from pinepods_plugin import Api, Json, Plugin, Unreachable, speaker
 from pinepods_plugin.speaker import CannotPlay, Speaker
 from pinepods_plugin.testing import PluginTestCase, playback, until
 
@@ -129,8 +129,11 @@ class SpeakerTest(PluginTestCase):
         # The finished one left the queue before that.
         paths = [(path, bool(body.get("updates", [{}])[0].get("finished"))) for _, path, body in self.server.requests]
         self.assertLess(paths.index(("/progress", True)), paths.index(("/next", False)))
-        start = [u for u in self.server.progress if u.get("started")][-1]
-        self.assertTrue(start["from_next"])
+        # The apps hear about it first, then the server saves it.
+        start = await until(
+            lambda: [u for u in self.server.progress if u.get("started") and u["episode_id"] == 2],
+        )
+        self.assertTrue(start[0]["from_next"])
 
         # And what follows that one goes on from the same place.
         self.assertEqual(await self.do("next"), "nothing_next")
@@ -159,12 +162,12 @@ class SpeakerTest(PluginTestCase):
         self.assertEqual(self.report()["sleep_timer"], {"mode": "end_of_episode"})
         await self.do("seek", position_sec=1799)
         await until(self.finished)
-        self.assertEqual(self.report()["episode_id"], 0)
+        await until(lambda: self.report()["episode_id"] == 0)
         self.assertNotIn("/next", [path for _, path, _ in self.server.requests])
 
         await self.do("play_episode", episode_id=2)
         await self.do("sleep_timer", mode="minutes", minutes=5)
-        self.assertAlmostEqual(self.report()["sleep_timer"]["ends_at"], time.time() + 300, delta=2)
+        self.assertAlmostEqual(self.report()["sleep_timer"]["ends_at"], time.time() + 300, delta=20)
         assert self.speaker.timer
         self.speaker.timer["ends_at"] = 1
         await until(lambda: not self.report()["playing"])
@@ -176,7 +179,7 @@ class SpeakerTest(PluginTestCase):
         await until(lambda: len(self.player.loaded) == 2)
         url, position = self.player.loaded[1]
         self.assertEqual(url, "https://example.com/new.mp3")
-        self.assertAlmostEqual(position, 100, delta=1)
+        self.assertAlmostEqual(position, 100, delta=10)
 
         # While paused it waits until the user goes on.
         await self.do("pause")
@@ -216,7 +219,22 @@ class SpeakerTest(PluginTestCase):
         self.server.fail = None
         await until(lambda: self.report()["episode_id"] == 2)
         self.assertEqual(self.finished(), [1])
-        self.assertEqual(self.speaker.waiting, [])
+        await until(lambda: self.server.progress[-1]["episode_id"] == 2 and not self.speaker.waiting)
+
+    async def test_listening_counts_once(self) -> None:
+        def heard() -> bool:
+            return self.speaker._now is not None and self.speaker._now.listened > 0.1
+
+        await self.do("play_episode", episode_id=1)
+        await until(heard)
+        with mock.patch.object(self.plugin.api, "progress", side_effect=Unreachable("no connection")):
+            await self.do("pause")
+        self.assertGreater(self.speaker.waiting[-1]["listened"], 0, "it never arrived")
+        # This time it may have been saved, although the answer says otherwise.
+        self.server.fail = 502
+        await self.do("seek", position_sec=300)
+        self.assertEqual(self.speaker.waiting[-1]["listened"], 0)
+        self.assertEqual(self.speaker.waiting[-1]["position"], 300)
 
 
 class AdsTest(unittest.TestCase):

@@ -33,6 +33,13 @@ environment:
     required: false
     secret: false
 
+# What else goes into its compose file. These keep it from doing more than it has to.
+compose_extra:
+  read_only: true
+  tmpfs: ["/tmp"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
 links:
   docs: https://github.com/you/my-plugin#readme
   issues: https://github.com/you/my-plugin/issues

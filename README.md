@@ -116,12 +116,15 @@ profile and choose **Package settings > Change visibility**.
 
 The [plugin store](https://www.pinepods.online/plugins) is a folder in the
 [Pinepods-Docs](https://github.com/madeofpendletonwool/Pinepods-Docs) repository.
+[Add your plugin](https://www.pinepods.online/plugins/submit) has all the rules; in short:
 
 1. Fill in [`store/plugin.yml`](store/plugin.yml) and [`store/README.md`](store/README.md), and replace
    `store/icon.png` with a square PNG of 256 to 1024 pixels, at most 200 KB.
 2. Take a few screenshots of your plugin in PinePods. Put them in `store/screenshots/`, at most six PNG or WebP
    files of up to 1 MB, and name them in `plugin.yml`.
-3. Fork Pinepods-Docs, copy `store` to `plugins/<your id>`, and open a pull request.
+3. Fork Pinepods-Docs and copy `store` to `plugins/<your id>`.
+4. Check it there, with Node.js: `npm install` once, then `npm run check-plugins`. It names what's wrong.
+5. Open a pull request.
 
 For a new version, change `version`, `image` and `updated` there with another pull request.
 

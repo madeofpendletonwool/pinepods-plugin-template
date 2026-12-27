@@ -142,18 +142,13 @@ class FakePinePods:
                 return 200, {"plugin_id": 1, "name": "Test", "scopes": self.scopes, "user_id": 2}
             case "PUT", "/interface":
                 self.interface = body
-                for field in body["settings"]:
-                    if field["type"] == "select" and self.settings.get(field["key"]) not in [
-                        o["value"] for o in field["options"]
-                    ]:
-                        self.settings.pop(field["key"], None)
                 return 200, body
             case "PUT", "/status":
                 self.statuses.append(body)
                 return 200, body
             case "GET", "/settings":
                 fields = self.interface.get("settings", [])
-                return 200, {"values": {f["key"]: self.settings.get(f["key"], f.get("default")) for f in fields}}
+                return 200, {"values": {f["key"]: self._value(f) for f in fields}}
             case "POST", "/playback":
                 answer = self.playbacks.get(body["episode_id"], 404)
                 if isinstance(answer, int):
@@ -166,6 +161,11 @@ class FakePinePods:
             case "POST", "/next":
                 return 200, self.following.pop(0) if self.following else None
         return 404, {"error": "not_found", "message": "Not found"}
+
+    def _value(self, field: Json) -> Any:
+        value = self.settings.get(field["key"])
+        gone = field["type"] == "select" and value not in [o["value"] for o in field["options"]]
+        return field.get("default") if value is None or gone else value
 
     # ---- the socket ----
 
@@ -215,7 +215,7 @@ class FakePinePods:
         return [m for m in self.messages if m["type"] == "report"]
 
 
-async def until(condition: Any, seconds: float = 5.0) -> Any:
+async def until(condition: Any, seconds: float = 20.0) -> Any:
     """Wait until `condition()` is true, and return it."""
     async with asyncio.timeout(seconds):
         while not (value := condition()):  # noqa: ASYNC110

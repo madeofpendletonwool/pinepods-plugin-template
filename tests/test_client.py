@@ -51,7 +51,8 @@ class ConnectionTest(PluginTestCase):
             self.server.fail = 403
             await self.server.close_socket(4001)
             await until(lambda: not self.plugin.connected)
-            await asyncio.sleep(1.5)
+            asked = len(self.server.requests)
+            await until(lambda: len(self.server.requests) >= asked + 3)
             self.assertFalse(self.running.done())
             self.server.fail = None
             await until(lambda: self.plugin.connected)
@@ -106,6 +107,8 @@ class ChangingOptionsTest(PluginTestCase):
     async def test_a_chosen_option_can_be_kept(self) -> None:
         self.assertEqual(self.plugin.settings["room"], "b")
         self.assertEqual(len(self.server.interface["settings"][0]["options"]), 2)
+        self.server.interface["settings"][0]["options"].pop()
+        self.assertIsNone((await self.plugin.stored_settings())["room"])
 
 
 class ScopeTest(PluginTestCase):
@@ -135,8 +138,13 @@ class ApiTest(unittest.IsolatedAsyncioTestCase):
             server.fail = 302
             with self.assertRaisesRegex(Unreachable, "Use that address"):
                 await api.me()
-        with self.assertRaises(Unreachable):
+            server.fail = 500
+            with self.assertRaises(Unreachable) as lost:
+                await api.me()
+            self.assertTrue(lost.exception.arrived)
+        with self.assertRaises(Unreachable) as lost:
             await api.me()
+        self.assertFalse(lost.exception.arrived)
 
 
 class EnvironmentTest(unittest.TestCase):

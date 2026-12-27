@@ -30,6 +30,8 @@ STUCK_AFTER = 60.0
 CUT_OFF = 10.0
 MAX_PASSED_OVER = 5
 MAX_WAITING = 1000
+#: What the server adds up, so it may only arrive once.
+ADDED_UP = ("listened", "speed_saved", "silence_skipped", "ads_skipped")
 
 
 class CannotPlay(Exception):
@@ -216,14 +218,14 @@ class Speaker(Device):
         update: Json = {**now.episode, "position": round(now.position, 1), "at": int(time.time() * 1000), **extra}
         if now.duration:
             update["duration"] = round(now.duration, 1)
-        for key in ("listened", "speed_saved", "silence_skipped", "ads_skipped"):
+        for key in ADDED_UP:
             update[key] = round(getattr(now, key), 1)
             setattr(now, key, 0.0)
         last = self.waiting[-1] if self.waiting else None
         plain = not extra and last and not last.get("started") and not last.get("finished")
         if last and plain and all(last[k] == update[k] for k in ("episode_id", "is_youtube")):
             # Only the newest position matters, so a long time offline stays small.
-            for key in ("listened", "speed_saved", "silence_skipped", "ads_skipped"):
+            for key in ADDED_UP:
                 update[key] = round(update[key] + last[key], 1)
             self.waiting[-1] = update
         else:
@@ -238,15 +240,13 @@ class Speaker(Device):
                 await self.api.progress(batch)
             except Unreachable as e:
                 log.warning("Saving progress has to wait: %s", e)
+                if e.arrived:
+                    for update in batch:
+                        update |= dict.fromkeys(ADDED_UP, 0.0)
                 return False
             except ApiError as e:
                 if e.status in (401, 403):
                     return False
-                if e.status == 404 and any(u.get("playlist_id") for u in batch):
-                    # A playlist that was deleted meanwhile would cost the user the rest.
-                    for update in batch:
-                        update.pop("playlist_id", None)
-                    continue
                 log.warning("Progress wasn't accepted: %s", e)
             del self.waiting[: len(batch)]
         return True
